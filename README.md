@@ -1,35 +1,39 @@
 # BreedVarPipe
 
-**BreedVarPipe** is a comprehensive bioinformatics pipeline for extracting and analyzing breed-specific genetic variants (SNPs and INDELs) from multi-sample VCF files. It identifies unique variants characteristic to individual breeds/samples by comparing genotypes across populations.
+**Automated Pipeline for Breed-Specific Variant Detection**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Bash](https://img.shields.io/badge/Bash-5.0+-green.svg)](https://www.gnu.org/software/bash/)
+[![Python](https://img.shields.io/badge/Python-3.6+-blue.svg)](https://www.python.org/)
+
+An automated bioinformatics pipeline for identifying breed-specific genetic variants (SNPs and INDELs) from multi-sample VCF files. Perfect for population genomics, breed differentiation studies, and comparative genomics.
 
 ---
 
 ## Features
 
-- **Multi-sample VCF processing**: Extract and analyze variants from large genomic datasets
-- **Variant classification**: Separate SNPs and INDELs for detailed analysis
-- **Breed-specific identification**: Find unique variants (homozygous alternate in target, reference in others)
-- **Comprehensive statistics**: Per-sample and per-chromosome variant counts
-- **Visualization**: Generate publication-ready plots and summary reports
-- **Modular architecture**: Individual scripts for each processing step
-- **Performance optimized**: Multi-threaded processing with bcftools
-- **Reproducible**: Structured workflow with comprehensive logging
+- **Fully Automated**: Auto-discovers VCF files and detects samples automatically
+- **Breed-Specific Variant Detection**: Identifies variants unique to each breed/sample
+- **Comprehensive Analysis**: Separates SNPs and INDELs with detailed statistics
+- **Visual Reports**: Generates publication-ready plots and summary reports
+- **Parallel Processing**: Multi-threaded for faster execution
+- **Error Handling**: Robust error checking at every step
+- **Easy to Use**: Single command setup and execution
 
 ---
 
 ## Table of Contents
 
-- [Installation](#installation)
-- [Quick Start](#quick-start)
-- [Pipeline Workflow](#pipeline-workflow)
-- [Usage](#usage)
-- [Output Files](#output-files)
-- [Configuration](#configuration)
-- [Citation](#citation)
-- [Requirements](#requirements)
-- [Contributing](#contributing)
-- [License](#license)
-- [Support](#support)
+- [Installation](#-installation)
+- [Requirements](#-requirements)
+- [Quick Start](#-quick-start)
+- [Pipeline Overview](#-pipeline-overview)
+- [Output Files](#-output-files)
+- [Usage Examples](#-usage-examples)
+- [Citation](#-citation)
+- [License](#-license)
+- [Contributing](#-contributing)
+- [Support](#-support)
 
 ---
 
@@ -37,173 +41,231 @@
 
 ### Prerequisites
 
-**Required software:**
-- `bcftools` (>= 1.9)
-- `bash` (>= 4.0)
-- `Python` (>= 3.7)
+You need the following tools installed:
 
-**Python packages:**
 ```bash
-pip install pandas matplotlib seaborn
+# BCFtools (v1.10 or higher)
+sudo apt-get install bcftools
+
+# Python 3 with required packages
+pip3 install pandas matplotlib seaborn numpy
 ```
 
-### Setup
+### Clone the Repository
 
 ```bash
-# Clone the repository
-git clone https://github.com/Bioinfo_code_analytics/BreedVarPipe.git
-cd BreedVarPipe
+git clone https://github.com/Bioinfo_code_analytics/breedvarpipe.git
+cd breedvarpipe
+chmod +x breedvarpipe_auto.sh
+```
 
-# Make scripts executable
-chmod +x run_pipeline.sh scripts/*.sh scripts/*.py
+---
 
-# Verify installation
-./run_pipeline.sh -h
+## Requirements
+
+### System Requirements
+- Linux/Unix-based OS (Ubuntu, CentOS, macOS)
+- Minimum 4GB RAM (8GB+ recommended for large VCF files)
+- 10GB+ free disk space
+
+### Software Dependencies
+- **BCFtools** (≥1.10) - VCF file manipulation
+- **Python 3** (≥3.6) - Data analysis and visualization
+- **bash** (≥4.0) - Script execution
+
+### Python Packages
+```bash
+pandas>=1.0.0
+matplotlib>=3.0.0
+seaborn>=0.11.0
+numpy>=1.18.0
 ```
 
 ---
 
 ## Quick Start
 
+### Option 1: Fully Automated (Recommended)
+
+Simply run the script in a directory containing your VCF file:
+
 ```bash
-# 1. Configure your samples
-echo -e "Sample1\nSample2\nSample3\nSample4" > config/samples.txt
+./breedvarpipe_auto.sh
+```
 
-# 2. Place your VCF file
-cp /path/to/variants.vcf.gz data/input.vcf.gz
+The pipeline will:
+1. Auto-discover VCF files in the current directory
+2. Auto-detect all samples in the VCF
+3. Let you select which samples to analyze
+4. Automatically create the project structure
+5. Run the complete analysis
+6. Generate plots and reports
 
-# 3. Run the pipeline
-./run_pipeline.sh
+### Option 2: With Manual VCF Input
 
-# 4. View results
-cat results/stats/variant_counts.tsv
+```bash
+./breedvarpipe_auto.sh -i path/to/your/variants.vcf.gz
+```
+
+### Option 3: Specify VCF and Samples
+
+```bash
+./breedvarpipe_auto.sh -i variants.vcf.gz -s "Sample1,Sample2,Sample3"
 ```
 
 ---
 
-## Pipeline Workflow
+## Pipeline Overview
 
-The pipeline processes VCF files through eight sequential steps:
+BreedVarPipe executes 8 automated steps:
 
 ```
 Input VCF
     ↓
-Extract Samples → Split into INDELs and SNPs
+┌─────────────────────────────────────────┐
+│ 1. Extract Samples                      │
+│    → Filter specified samples from VCF  │
+└─────────────────────────────────────────┘
     ↓
-Split by Sample
+┌─────────────────────────────────────────┐
+│ 2. Extract INDELs                       │
+│    → Separate insertion/deletion events │
+└─────────────────────────────────────────┘
     ↓
-Find Unique INDELs & SNPs
+┌─────────────────────────────────────────┐
+│ 3. Extract SNPs                         │
+│    → Separate single nucleotide changes │
+└─────────────────────────────────────────┘
     ↓
-Count Variants & Generate Statistics
+┌─────────────────────────────────────────┐
+│ 4. Split by Sample                      │
+│    → Create sample-specific VCF files   │
+└─────────────────────────────────────────┘
     ↓
-Create Visualizations & Reports
+┌─────────────────────────────────────────┐
+│ 5. Find Unique INDELs                   │
+│    → Identify breed-specific INDELs     │
+└─────────────────────────────────────────┘
+    ↓
+┌─────────────────────────────────────────┐
+│ 6. Find Unique SNPs                     │
+│    → Identify breed-specific SNPs       │
+└─────────────────────────────────────────┘
+    ↓
+┌─────────────────────────────────────────┐
+│ 7. Count Variants                       │
+│    → Generate statistics table          │
+└─────────────────────────────────────────┘
+    ↓
+┌─────────────────────────────────────────┐
+│ 8. Generate Plots & Reports             │
+│    → Create visualizations & summaries  │
+└─────────────────────────────────────────┘
+    ↓
+Final Results
 ```
 
-### Processing Steps
+### What Makes a Variant "Breed-Specific"?
 
-1. **Sample Extraction** (`01_extract_samples.sh`)  
-   Extract specified samples from the input VCF file
+A variant is considered breed-specific for a sample if:
+- The target sample has the alternate allele (heterozygous or homozygous)
+- ALL other samples have the reference allele (homozygous reference)
 
-2. **Variant Classification** (`02_extract_indels.sh`, `03_extract_snps.sh`)  
-   Separate INDELs and SNPs for independent analysis
-
-3. **Sample Splitting** (`04_split_by_sample.sh`)  
-   Create individual VCF files for each sample
-
-4. **Unique Variant Identification** (`05_find_unique_indels.sh`, `06_find_unique_snps.sh`)  
-   Identify breed-specific variants (homozygous alternate 1/1 in target, homozygous reference 0/0 in all others)
-
-5. **Statistical Analysis** (`07_count_variants.sh`)  
-   Generate comprehensive variant count summaries and per-chromosome statistics
-
-6. **Visualization** (`08_plot_summary.py`)  
-   Create plots and detailed summary reports
-
----
-
-## Usage
-
-### Basic Usage
-
-```bash
-./run_pipeline.sh
-```
-
-### Examples
-
-```bash
-# Custom input file and threads
-./run_pipeline.sh -i data/my_variants.vcf.gz -t 8
-
-# Custom sample list
-./run_pipeline.sh -s config/my_samples.txt
-
-# Complete custom configuration
-./run_pipeline.sh -i data/genome.vcf.gz -s config/breeds.txt -o output -t 16
-```
+This ensures truly unique genetic markers for each breed/sample.
 
 ---
 
 ## Output Files
 
-### Directory Structure
+After completion, you'll find results in `BreedVarPipe/results/`:
 
 ```
-results/
-├── stats/
-│   ├── variant_counts.tsv           # Main summary table
-│   ├── summary_report.txt           # Detailed text report
-│   └── *_chr_stats.tsv              # Per-chromosome statistics
-├── plots/
-│   ├── variant_counts_summary.png   # Overall variant counts
-│   ├── total_vs_unique.png          # Comparison plot
-│   └── unique_proportions.png       # Percentage analysis
-├── by_sample/
-│   ├── *_indels.vcf.gz              # Sample-specific INDELs
-│   └── *_snps.vcf.gz                # Sample-specific SNPs
-└── unique/
-    ├── *_unique_indels.vcf.gz       # Breed-specific INDELs
-    └── *_unique_snps.vcf.gz         # Breed-specific SNPs
+BreedVarPipe/
+├── results/
+│   ├── stats/
+│   │   ├── variant_counts.tsv        # Detailed variant counts per sample
+│   │   └── summary_report.txt        # Human-readable summary
+│   ├── plots/
+│   │   ├── variant_counts.png        # Total variants per sample
+│   │   ├── unique_variants.png       # Breed-specific variants
+│   │   └── unique_proportions.png    # Percentage of unique variants
+│   ├── by_sample/
+│   │   ├── Sample1_indels.vcf.gz     # Per-sample INDELs
+│   │   ├── Sample1_snps.vcf.gz       # Per-sample SNPs
+│   │   └── ...
+│   └── unique/
+│       ├── Sample1_unique_indels.vcf.gz  # Breed-specific INDELs
+│       ├── Sample1_unique_snps.vcf.gz    # Breed-specific SNPs
+│       └── ...
 ```
 
 ### Key Output Files
 
-**`variant_counts.tsv`**: Summary statistics for all samples
-```
-Sample  Total_INDELs  Total_SNPs  Unique_INDELs  Unique_SNPs
-Sample1   15234         89567       1023           4567
-Sample2   14890         88234        989           4321
-Sample3   16123         91245       1156           4892
-```
-
-**`summary_report.txt`**: Comprehensive text report with overall and per-sample statistics including percentages of unique variants
-
-**Plots**: Three visualization PNG files showing variant distributions and comparisons across samples
+| File | Description |
+|------|-------------|
+| `variant_counts.tsv` | Tab-separated table with all variant counts |
+| `summary_report.txt` | Detailed statistical summary |
+| `variant_counts.png` | Bar chart of total variants per sample |
+| `unique_variants.png` | Bar chart of breed-specific variants |
+| `unique_proportions.png` | Percentage of unique variants |
+| `*_unique_*.vcf.gz` | VCF files containing only breed-specific variants |
 
 ---
 
-## Configuration
+## Usage Examples
 
-### Sample Configuration (`config/samples.txt`)
+### Example 1: Analyze Dog Breeds
 
-List sample names one per line. Lines starting with `#` are ignored:
-
-```
-# BreedVarPipe Sample Configuration
-# List sample names (one per line)
-
-Sample1
-Sample2
-Sample3
-Sample4
+```bash
+# Your VCF contains: Labrador, Poodle, Beagle
+./breedvarpipe_auto.sh -i dog_breeds.vcf.gz -s "Labrador,Poodle,Beagle"
 ```
 
-### Input VCF Requirements
+### Example 2: Compare Cattle Lines
 
-- **Format**: Compressed VCF (`.vcf.gz`)
-- **Index**: Should be indexed with `.vcf.gz.tbi`
-- **Genotypes**: Must contain GT field with genotype information
-- **Multi-sample**: Should contain all samples listed in `config/samples.txt`
+```bash
+# Auto-detect all samples in cattle VCF
+./breedvarpipe_auto.sh -i cattle_variants.vcf.gz
+# Then select which lines to compare interactively
+```
+
+### Example 3: Large Dataset with More Threads
+
+```bash
+# Edit the script to use more threads (line 25)
+# Change: THREADS=4  →  THREADS=8
+./breedvarpipe_auto.sh -i large_dataset.vcf.gz
+```
+
+### Example 4: Re-run Analysis Only
+
+```bash
+# If project already exists, just run the pipeline
+cd BreedVarPipe
+./run_pipeline.sh
+```
+
+---
+
+## Interpreting Results
+
+### Variant Counts Table (variant_counts.tsv)
+
+```
+Sample          Total_INDELs  Unique_INDELs  Total_SNPs  Unique_SNPs
+Sample1         15234         892            45123       2341
+Sample2         14987         756            44876       2103
+Sample3         15456         1023           45987       2567
+```
+
+- **Total_INDELs/SNPs**: All variants present in this sample
+- **Unique_INDELs/SNPs**: Variants unique to this sample (not in any other sample)
+
+### What Do the Numbers Mean?
+
+- **High unique variant count**: Sample is genetically distinct from others
+- **Low unique variant count**: Sample shares more variants with others
+- **Percentage matters**: Look at unique variants as a percentage of total variants
 
 ---
 
@@ -214,44 +276,72 @@ If you use BreedVarPipe in your research, please cite:
 ```bibtex
 @software{breedvarpipe2024,
   author = {Pooja, B.N.},
-  title = {BreedVarPipe: A Pipeline for Breed-Specific Variant Analysis},
+  title = {BreedVarPipe: Automated Pipeline for Breed-Specific Variant Detection},
   year = {2024},
-  url = {https://github.com/Bioinfo_code_analytics/BreedVarPipe},
-  version = {1.0.0}
+  url = {https://github.com/Bioinfo_code_analytics/breedvarpipe},
+  version = {1.0}
 }
 ```
 
-**For published work:**
-
-Pooja B.N. (2024). BreedVarPipe: A Pipeline for Breed-Specific Variant Analysis. GitHub repository: https://github.com/Bioinfo_code_analytics/BreedVarPipe
+**Please cite this pipeline in any publications, presentations, or derivative works.**
 
 ---
 
-## Requirements
+## License
 
-### Software Dependencies
+This project is licensed under the **MIT License** - see below for details.
 
-| Software | Minimum Version | Purpose |
-|----------|-----------------|---------|
-| bcftools | 1.9+ | VCF manipulation and filtering |
-| Python | 3.7+ | Data analysis and visualization |
-| bash | 4.0+ | Script execution |
-
-### Python Packages
+### MIT License
 
 ```
-pandas >= 1.0.0
-matplotlib >= 3.0.0
-seaborn >= 0.11.0
+MIT License
+
+Copyright (c) 2024 Pooja.B.N
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
 
-### Installation via Conda
+**What this means:**
+- Anyone can use, modify, and distribute this software
+- Both commercial and non-commercial use is allowed
+- You must include the original copyright notice
+- You must provide attribution to the original author
+- No warranty is provided
 
-```bash
-conda create -n breedvarpipe -c bioconda bcftools python=3.9
-conda activate breedvarpipe
-pip install pandas matplotlib seaborn
-```
+---
+
+## Contributing
+
+Contributions are welcome! Here's how you can help:
+
+1. **Fork** the repository
+2. **Create** a feature branch (`git checkout -b feature/AmazingFeature`)
+3. **Commit** your changes (`git commit -m 'Add some AmazingFeature'`)
+4. **Push** to the branch (`git push origin feature/AmazingFeature`)
+5. **Open** a Pull Request
+
+### Areas for Contribution
+- Additional visualization options
+- Support for more variant types
+- Performance optimizations
+- Documentation improvements
+- Bug fixes
 
 ---
 
@@ -259,77 +349,59 @@ pip install pandas matplotlib seaborn
 
 ### Common Issues
 
-**Issue: `bcftools: command not found`**
-```bash
-# Install bcftools using conda
-conda install -c bioconda bcftools
+**Issue**: "No VCF files found"
+- **Solution**: Ensure your VCF file is in the current directory or use `-i` flag
 
-# Or using apt (Ubuntu/Debian)
-sudo apt-get install bcftools
-```
+**Issue**: "BCFtools not found"
+- **Solution**: Install BCFtools: `sudo apt-get install bcftools`
 
-**Issue: `Python module not found`**
-```bash
-# Install required packages
-pip install pandas matplotlib seaborn
-```
+**Issue**: "Python module not found"
+- **Solution**: Install required packages: `pip3 install pandas matplotlib seaborn numpy`
 
-**Issue: `Permission denied` errors**
-```bash
-# Make scripts executable
-chmod +x run_pipeline.sh scripts/*.sh scripts/*.py
-```
+**Issue**: "Permission denied"
+- **Solution**: Make script executable: `chmod +x breedvarpipe_auto.sh`
 
-**Issue: VCF file not found or indexed**
-```bash
-# Ensure VCF is compressed and indexed
-bgzip -c input.vcf > input.vcf.gz
-bcftools index input.vcf.gz
-```
-
----
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss proposed changes.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
----
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## Authors
-
-**Pooja B.N.**
-- Email: poojabadru@gmail.com
-- GitHub: [@Bioinfo_code_analytics](https://github.com/Bioinfo_code_analytics)
-
----
-
-## Acknowledgments
-
-- Built using [bcftools](https://samtools.github.io/bcftools/) for VCF processing
-- Visualization with [matplotlib](https://matplotlib.org/) and [seaborn](https://seaborn.pydata.org/)
-- Inspired by the need for efficient breed-specific variant identification in genomic research
+**Issue**: "Index file not found"
+- **Solution**: The pipeline auto-generates indices, but you can manually index: `bcftools index your_file.vcf.gz`
 
 ---
 
 ## Support
 
-For questions, issues, or suggestions:
-- Open an [issue on GitHub](https://github.com/Bioinfo_code_analytics/BreedVarPipe/issues)
-- Email: poojabadru@gmail.com
+- **Issues**: [GitHub Issues](https://github.com/Bioinfo_code_analytics/breedvarpipe/issues)
+- **Questions**: Open a discussion on GitHub
+- **Email**: your.email@example.com
 
 ---
 
-**Last Updated**: November 2024  
-**Version**: 1.0.0
+## Acknowledgments
+
+- Built with [BCFtools](http://samtools.github.io/bcftools/)
+- Visualization powered by [Matplotlib](https://matplotlib.org/) and [Seaborn](https://seaborn.pydata.org/)
+- Inspired by the need for automated variant analysis in population genomics
+
+---
+
+## Related Resources
+
+- [BCFtools Documentation](http://samtools.github.io/bcftools/bcftools.html)
+- [VCF Format Specification](https://samtools.github.io/hts-specs/VCFv4.2.pdf)
+- [Population Genetics Analysis Guide](https://www.nature.com/articles/nrg.2017.8)
+
+---
+
+## Version History
+
+### v1.0 (2024)
+- Initial release
+- Auto-discovery of VCF files
+- Auto-detection of samples
+- Fixed unique variant detection algorithm
+- Comprehensive visualization and reporting
+- Multi-threaded processing support
+
+---
+
+**Made with care for the genomics community**
+
+*If this pipeline helped your research, please star the repository and cite it in your work!*
