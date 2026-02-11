@@ -341,7 +341,6 @@ Contributions are welcome! Here's how you can help:
 
 - **Issues**: [GitHub Issues](https://github.com/Bioinfo_code_analytics/breedvarpipe/issues)
 - **Questions**: Open a discussion on GitHub
-- **Email**: your.email@example.com
 
 ---
 
