@@ -55,6 +55,15 @@ To use a fixed version (recommended for publications), check out a release tag:
 git checkout v0.1.0
 ```
 
+### Docker (alternative to conda)
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/data" \
+  ghcr.io/biocoderep/breedvarpipe:0.1.0 -i /data/variants.vcf.gz -o /data/results_run -y
+```
+
+`--user` makes the output files belong to you. Use paths under `/data` for input and output.
+
 Linux or macOS. 4 GB RAM minimum (8 GB+ for large VCFs).
 
 ---

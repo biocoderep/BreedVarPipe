@@ -15,3 +15,9 @@ jobs:
           miniforge-version: latest
       - run: ./bin/breedvarpipe --version
       - run: ./bin/breedvarpipe --test
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t breedvarpipe:ci .
+      - run: docker run --rm --entrypoint /usr/local/bin/_entrypoint.sh breedvarpipe:ci breedvarpipe --test

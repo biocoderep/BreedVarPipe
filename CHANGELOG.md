@@ -12,6 +12,7 @@ First versioned, installable release.
 - Working `-i`, `-s`, `-o`, `-t`, `-y` options (previously documented but ignored).
 - `--version`, `--help`, `--test`.
 - `environment.yml` (conda), toy dataset with expected output, GitHub Actions test, `CITATION.cff`.
+- `Dockerfile` and a workflow that publishes the image to `ghcr.io/biocoderep/breedvarpipe` on each release.
 - Checks that tools are installed and that requested samples exist in the VCF.
 
 ### Fixed

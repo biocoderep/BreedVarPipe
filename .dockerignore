@@ -1,0 +1,4 @@
+.git
+BreedVarPipe/
+*.pyc
+__pycache__/
