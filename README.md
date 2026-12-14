@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Conda](https://img.shields.io/badge/install-conda-green.svg)](environment.yml)
-[![Tests](https://github.com/biocoderep/BreedVarPipe-Pipeline-/actions/workflows/test.yml/badge.svg)](https://github.com/biocoderep/BreedVarPipe-Pipeline-/actions/workflows/test.yml)
+[![Tests](https://github.com/biocoderep/BreedVarPipe/actions/workflows/test.yml/badge.svg)](https://github.com/biocoderep/BreedVarPipe/actions/workflows/test.yml)
 <!-- Zenodo DOI badge: add after the first release is archived -->
 
 An automated bioinformatics pipeline for identifying breed-specific genetic variants (SNPs and INDELs) from multi-sample VCF files. Perfect for population genomics, breed differentiation studies, and comparative genomics.
@@ -41,7 +41,7 @@ An automated bioinformatics pipeline for identifying breed-specific genetic vari
 BreedVarPipe needs `bcftools`, `bgzip` and Python (pandas, matplotlib, seaborn). The conda environment installs all of them.
 
 ```bash
-git clone https://github.com/biocoderep/BreedVarPipe-Pipeline-.git BreedVarPipe
+git clone https://github.com/biocoderep/BreedVarPipe.git
 cd BreedVarPipe
 conda env create -f environment.yml
 conda activate breedvarpipe
@@ -279,7 +279,7 @@ Contributions are welcome! Here's how you can help:
 
 ## Support
 
-- **Issues**: [GitHub Issues](https://github.com/biocoderep/BreedVarPipe-Pipeline-/issues)
+- **Issues**: [GitHub Issues](https://github.com/biocoderep/BreedVarPipe/issues)
 - **Questions**: Open a discussion on GitHub
 
 ---

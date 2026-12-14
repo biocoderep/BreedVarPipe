@@ -2,7 +2,7 @@ FROM mambaorg/micromamba:1.5.8
 
 LABEL org.opencontainers.image.title="BreedVarPipe" \
       org.opencontainers.image.description="Breed-specific SNP/INDEL detection from a multi-sample VCF" \
-      org.opencontainers.image.source="https://github.com/biocoderep/BreedVarPipe-Pipeline-" \
+      org.opencontainers.image.source="https://github.com/biocoderep/BreedVarPipe" \
       org.opencontainers.image.licenses="MIT"
 
 COPY --chown=$MAMBA_USER:$MAMBA_USER environment.yml /tmp/environment.yml
