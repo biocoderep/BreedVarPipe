@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+################################################################################
+# BreedVarPipe - breed-specific SNP/INDEL detection from a multi-sample VCF
+################################################################################
+set -euo pipefail
+
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+ROOT="$(cd "$(dirname "$SELF")/.." && pwd)"
+LIB_DIR="${ROOT}/lib/breedvarpipe"
+VERSION="$(tr -d '[:space:]' < "${ROOT}/VERSION" 2>/dev/null || echo unknown)"
+
+INPUT_VCF=""
+SAMPLE_NAMES=""
+OUT_DIR="BreedVarPipe"
+THREADS=4
+ASSUME_YES=false
+RUN_TEST=false
+
+usage() {
+cat <<USAGE
+BreedVarPipe ${VERSION} - breed-specific variant detection from a multi-sample VCF
+
+Usage:
+  breedvarpipe -i variants.vcf.gz [-s "S1,S2,S3"] [-o outdir] [-t threads] [-y]
+  breedvarpipe --test
+
+Options:
+  -i FILE    Input VCF / VCF.GZ (multi-sample). If omitted, the current
+             directory is searched for one.
+  -s LIST    Comma-separated sample names. Default: all samples
+             (asks first, unless -y is given).
+  -o DIR     Output directory (default: BreedVarPipe)
+  -t N       Threads for bcftools (default: 4)
+  -y         Non-interactive: never prompt, use all samples if -s not given
+  --test     Run on the bundled toy dataset and check the expected result
+  -v, --version   Print version
+  -h, --help      Print this help
+
+Needs: bcftools (with bgzip), python3 with pandas, matplotlib, seaborn.
+Install everything with:  conda env create -f environment.yml
+USAGE
+}
+
+die() { echo "Error: $*" >&2; exit 1; }
+
+# ---- arguments --------------------------------------------------------------
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -i) [[ $# -ge 2 ]] || die "-i needs a value"; INPUT_VCF="$2"; shift 2 ;;
+        -s) [[ $# -ge 2 ]] || die "-s needs a value"; SAMPLE_NAMES="$2"; shift 2 ;;
+        -o) [[ $# -ge 2 ]] || die "-o needs a value"; OUT_DIR="$2"; shift 2 ;;
+        -t) [[ $# -ge 2 ]] || die "-t needs a value"; THREADS="$2"; shift 2 ;;
+        -y|--yes) ASSUME_YES=true; shift ;;
+        --test) RUN_TEST=true; shift ;;
+        -v|--version) echo "BreedVarPipe ${VERSION}"; exit 0 ;;
+        -h|--help) usage; exit 0 ;;
+        *) usage >&2; die "unknown option: $1" ;;
+    esac
+done
+
+[[ "$THREADS" =~ ^[0-9]+$ && "$THREADS" -ge 1 ]] || die "-t must be a positive integer"
+
+# ---- dependency check -------------------------------------------------------
+for tool in bcftools bgzip python3; do
+    command -v "$tool" >/dev/null 2>&1 || die "'$tool' not found. Run: conda env create -f environment.yml && conda activate breedvarpipe"
+done
+python3 -c "import pandas, matplotlib, seaborn" 2>/dev/null \
+    || die "python packages pandas/matplotlib/seaborn missing (use the conda environment)"
+
+# ---- --test mode ------------------------------------------------------------
+if [[ "$RUN_TEST" == true ]]; then
+    TEST_OUT="$(mktemp -d)"
+    trap 'rm -rf "$TEST_OUT"' EXIT
+    "$SELF" -i "${ROOT}/test_data/toy.vcf.gz" -o "${TEST_OUT}/out" -y >/dev/null
+    if diff -q "${TEST_OUT}/out/results/stats/variant_counts.tsv" \
+               "${ROOT}/test_data/expected_variant_counts.tsv" >/dev/null; then
+        echo "TEST PASSED: output matches expected counts"
+        exit 0
+    fi
+    echo "TEST FAILED: variant_counts.tsv differs from expected" >&2
+    diff "${TEST_OUT}/out/results/stats/variant_counts.tsv" \
+         "${ROOT}/test_data/expected_variant_counts.tsv" >&2 || true
+    exit 1
+fi
+
+# ---- find input -------------------------------------------------------------
+if [[ -z "$INPUT_VCF" ]]; then
+    mapfile -d '' found < <(find . -maxdepth 3 -type f \( -name '*.vcf.gz' -o -name '*.vcf' \) -print0 2>/dev/null)
+    [[ ${#found[@]} -gt 0 ]] || die "no VCF found here; give one with -i"
+    if [[ ${#found[@]} -eq 1 ]]; then
+        INPUT_VCF="${found[0]}"
+    elif [[ "$ASSUME_YES" == true ]]; then
+        die "multiple VCFs found; choose one with -i"
+    else
+        for i in "${!found[@]}"; do echo "  [$i] ${found[$i]}"; done
+        read -r -p "Select VCF number [0]: " choice
+        INPUT_VCF="${found[${choice:-0}]}"
+    fi
+fi
+[[ -f "$INPUT_VCF" ]] || die "VCF not found: $INPUT_VCF"
+INPUT_VCF="$(readlink -f "$INPUT_VCF")"
+
+# ---- samples ----------------------------------------------------------------
+mapfile -t VCF_SAMPLES < <(bcftools query -l "$INPUT_VCF")
+[[ ${#VCF_SAMPLES[@]} -gt 0 ]] || die "no samples found in $INPUT_VCF"
+
+if [[ -z "$SAMPLE_NAMES" ]]; then
+    if [[ "$ASSUME_YES" == false ]]; then
+        echo "Samples in VCF: ${VCF_SAMPLES[*]}"
+        read -r -p "Use all samples? (Y/n): " use_all
+        if [[ "$use_all" =~ ^[Nn]$ ]]; then
+            read -r -p "Sample names (comma-separated): " SAMPLE_NAMES
+        fi
+    fi
+    [[ -n "$SAMPLE_NAMES" ]] || SAMPLE_NAMES="$(IFS=,; echo "${VCF_SAMPLES[*]}")"
+fi
+
+IFS=',' read -ra CHOSEN <<< "$SAMPLE_NAMES"
+[[ ${#CHOSEN[@]} -ge 2 ]] || die "need at least 2 samples to find breed-specific variants"
+for s in "${CHOSEN[@]}"; do
+    printf '%s\n' "${VCF_SAMPLES[@]}" | grep -qxF -- "$s" || die "sample '$s' is not in the VCF"
+done
+
+# ---- set up output ----------------------------------------------------------
+mkdir -p "$OUT_DIR"/{config,results/{stats,plots,by_sample,unique},logs}
+OUT_DIR="$(cd "$OUT_DIR" && pwd)"
+SAMPLES_FILE="${OUT_DIR}/config/samples.txt"
+{ echo "# BreedVarPipe ${VERSION} sample list"; printf '%s\n' "${CHOSEN[@]}"; } > "$SAMPLES_FILE"
+
+export INPUT_VCF SAMPLES_FILE THREADS
+export RESULTS_DIR="${OUT_DIR}/results"
+export STATS_DIR="${RESULTS_DIR}/stats"
+export PLOTS_DIR="${RESULTS_DIR}/plots"
+
+echo "BreedVarPipe ${VERSION}"
+echo "  Input:   $INPUT_VCF"
+echo "  Samples: ${CHOSEN[*]}"
+echo "  Output:  $OUT_DIR"
+echo
+
+for script in "${LIB_DIR}"/0[1-7]_*.sh; do
+    bash "$script" 2>&1 | tee -a "${OUT_DIR}/logs/pipeline.log"
+done
+python3 "${LIB_DIR}/08_plot_summary.py" 2>&1 | tee -a "${OUT_DIR}/logs/pipeline.log"
+
+echo
+echo "Done. Results: ${RESULTS_DIR}"
+echo "  counts: ${STATS_DIR}/variant_counts.tsv"
+echo "  report: ${STATS_DIR}/summary_report.txt"
+echo "  plots:  ${PLOTS_DIR}/"

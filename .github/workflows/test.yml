@@ -1,0 +1,17 @@
+name: test
+on: [push, pull_request]
+jobs:
+  toy-dataset:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          environment-file: environment.yml
+          activate-environment: breedvarpipe
+          miniforge-version: latest
+      - run: ./bin/breedvarpipe --version
+      - run: ./bin/breedvarpipe --test

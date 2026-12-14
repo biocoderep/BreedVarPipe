@@ -3,8 +3,9 @@
 **Automated Pipeline for Breed-Specific Variant Detection**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Bash](https://img.shields.io/badge/Bash-5.0+-green.svg)](https://www.gnu.org/software/bash/)
-[![Python](https://img.shields.io/badge/Python-3.6+-blue.svg)](https://www.python.org/)
+[![Conda](https://img.shields.io/badge/install-conda-green.svg)](environment.yml)
+[![Tests](https://github.com/biocoderep/BreedVarPipe-Pipeline-/actions/workflows/test.yml/badge.svg)](https://github.com/biocoderep/BreedVarPipe-Pipeline-/actions/workflows/test.yml)
+<!-- Zenodo DOI badge: add after the first release is archived -->
 
 An automated bioinformatics pipeline for identifying breed-specific genetic variants (SNPs and INDELs) from multi-sample VCF files. Perfect for population genomics, breed differentiation studies, and comparative genomics.
 
@@ -24,94 +25,64 @@ An automated bioinformatics pipeline for identifying breed-specific genetic vari
 
 ## Table of Contents
 
-- [Installation](#-installation)
-- [Requirements](#-requirements)
-- [Quick Start](#-quick-start)
-- [Pipeline Overview](#-pipeline-overview)
-- [Output Files](#-output-files)
-- [Usage Examples](#-usage-examples)
-- [Citation](#-citation)
-- [License](#-license)
-- [Contributing](#-contributing)
-- [Support](#-support)
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+- [Pipeline Overview](#pipeline-overview)
+- [Output Files](#output-files)
+- [Usage Examples](#usage-examples)
+- [Citation](#citation)
+- [Contributing](#contributing)
+- [Support](#support)
 
 ---
 
 ## Installation
 
-### Prerequisites
-
-You need the following tools installed:
+BreedVarPipe needs `bcftools`, `bgzip` and Python (pandas, matplotlib, seaborn). The conda environment installs all of them.
 
 ```bash
-# BCFtools (v1.10 or higher)
-sudo apt-get install bcftools
+git clone https://github.com/biocoderep/BreedVarPipe-Pipeline-.git BreedVarPipe
+cd BreedVarPipe
+conda env create -f environment.yml
+conda activate breedvarpipe
 
-# Python 3 with required packages
-pip3 install pandas matplotlib seaborn numpy
+./bin/breedvarpipe --test        # should print: TEST PASSED
 ```
 
-### Clone the Repository
+To use a fixed version (recommended for publications), check out a release tag:
 
 ```bash
-git clone https://github.com/Bioinfo_code_analytics/breedvarpipe.git
-cd breedvarpipe
-chmod +x breedvarpipe_auto.sh
+git checkout v0.1.0
 ```
 
----
-
-## Requirements
-
-### System Requirements
-- Linux/Unix-based OS (Ubuntu, CentOS, macOS)
-- Minimum 4GB RAM (8GB+ recommended for large VCF files)
-- 10GB+ free disk space
-
-### Software Dependencies
-- **BCFtools** (≥1.10) - VCF file manipulation
-- **Python 3** (≥3.6) - Data analysis and visualization
-- **bash** (≥4.0) - Script execution
-
-### Python Packages
-```bash
-pandas>=1.0.0
-matplotlib>=3.0.0
-seaborn>=0.11.0
-numpy>=1.18.0
-```
+Linux or macOS. 4 GB RAM minimum (8 GB+ for large VCFs).
 
 ---
 
 ## Quick Start
 
-### Option 1: Fully Automated (Recommended)
-
-Simply run the script in a directory containing your VCF file:
-
 ```bash
-./breedvarpipe_auto.sh
+# all samples in the VCF, no prompts
+./bin/breedvarpipe -i variants.vcf.gz -y
+
+# chosen samples, 8 threads, custom output folder
+./bin/breedvarpipe -i variants.vcf.gz -s "Labrador,Poodle,Beagle" -t 8 -o my_run
+
+# interactive: find the VCF in this folder and ask which samples to use
+./bin/breedvarpipe
 ```
 
-The pipeline will:
-1. Auto-discover VCF files in the current directory
-2. Auto-detect all samples in the VCF
-3. Let you select which samples to analyze
-4. Automatically create the project structure
-5. Run the complete analysis
-6. Generate plots and reports
+| Option | Meaning |
+|---|---|
+| `-i FILE` | Input multi-sample VCF / VCF.GZ |
+| `-s LIST` | Comma-separated samples (default: all) |
+| `-o DIR` | Output folder (default `BreedVarPipe`) |
+| `-t N` | Threads (default 4) |
+| `-y` | Never prompt |
+| `--test` | Run the bundled toy dataset and check the result |
+| `--version`, `--help` | |
 
-### Option 2: With Manual VCF Input
-
-```bash
-./breedvarpipe_auto.sh -i path/to/your/variants.vcf.gz
-```
-
-### Option 3: Specify VCF and Samples
-
-```bash
-./breedvarpipe_auto.sh -i variants.vcf.gz -s "Sample1,Sample2,Sample3"
-```
+At least two samples are required.
 
 ---
 
@@ -218,31 +189,21 @@ BreedVarPipe/
 
 ```bash
 # Your VCF contains: Labrador, Poodle, Beagle
-./breedvarpipe_auto.sh -i dog_breeds.vcf.gz -s "Labrador,Poodle,Beagle"
+./bin/breedvarpipe -i dog_breeds.vcf.gz -s "Labrador,Poodle,Beagle"
 ```
 
 ### Example 2: Compare Cattle Lines
 
 ```bash
 # Auto-detect all samples in cattle VCF
-./breedvarpipe_auto.sh -i cattle_variants.vcf.gz
-# Then select which lines to compare interactively
+./bin/breedvarpipe -i cattle_variants.vcf.gz
+# Add -y to skip the prompt and use every sample
 ```
 
 ### Example 3: Large Dataset with More Threads
 
 ```bash
-# Edit the script to use more threads (line 25)
-# Change: THREADS=4  →  THREADS=8
-./breedvarpipe_auto.sh -i large_dataset.vcf.gz
-```
-
-### Example 4: Re-run Analysis Only
-
-```bash
-# If project already exists, just run the pipeline
-cd BreedVarPipe
-./run_pipeline.sh
+./bin/breedvarpipe -i large_dataset.vcf.gz -t 16 -y
 ```
 
 ---
@@ -271,29 +232,8 @@ Sample3         15456         1023           45987       2567
 
 ## Citation
 
-If you use BreedVarPipe in your research, please cite:
-
-```bibtex
-@software{breedvarpipe2024,
-  author = {Pooja, B.N.},
-  title = {BreedVarPipe: Automated Pipeline for Breed-Specific Variant Detection},
-  year = {2024},
-  url = {https://github.com/Bioinfo_code_analytics/breedvarpipe},
-  version = {1.0}
-}
-```
-
-**Please cite this pipeline in any publications, presentations, or derivative works.**
-
----
-
-
-**What this means:**
-- Anyone can use, modify, and distribute this software
-- Both commercial and non-commercial use is allowed
-- You must include the original copyright notice
-- You must provide attribution to the original author
-- No warranty is provided
+Please cite the archived release you used. The DOI is on the Zenodo badge at the top of this page (a DOI for all versions, plus one per version).
+GitHub's **"Cite this repository"** button (from [CITATION.cff](CITATION.cff)) gives ready-made BibTeX and APA.
 
 ---
 
@@ -318,28 +258,19 @@ Contributions are welcome! Here's how you can help:
 
 ## Troubleshooting
 
-### Common Issues
+**"bcftools not found" / "python packages missing"** - activate the environment: `conda activate breedvarpipe`.
 
-**Issue**: "No VCF files found"
-- **Solution**: Ensure your VCF file is in the current directory or use `-i` flag
+**"No VCF files found"** - give the file with `-i`.
 
-**Issue**: "BCFtools not found"
-- **Solution**: Install BCFtools: `sudo apt-get install bcftools`
+**"sample 'X' is not in the VCF"** - list the names with `bcftools query -l your.vcf.gz`.
 
-**Issue**: "Python module not found"
-- **Solution**: Install required packages: `pip3 install pandas matplotlib seaborn numpy`
-
-**Issue**: "Permission denied"
-- **Solution**: Make script executable: `chmod +x breedvarpipe_auto.sh`
-
-**Issue**: "Index file not found"
-- **Solution**: The pipeline auto-generates indices, but you can manually index: `bcftools index your_file.vcf.gz`
+**Slow on large VCFs** - the unique-variant steps (5 and 6) check each variant one at a time. Expect long runtimes on whole-genome VCFs.
 
 ---
 
 ## Support
 
-- **Issues**: [GitHub Issues](https://github.com/Bioinfo_code_analytics/breedvarpipe/issues)
+- **Issues**: [GitHub Issues](https://github.com/biocoderep/BreedVarPipe-Pipeline-/issues)
 - **Questions**: Open a discussion on GitHub
 
 ---
@@ -362,13 +293,7 @@ Contributions are welcome! Here's how you can help:
 
 ## Version History
 
-### v1.0 (2024)
-- Initial release
-- Auto-discovery of VCF files
-- Auto-detection of samples
-- Fixed unique variant detection algorithm
-- Comprehensive visualization and reporting
-- Multi-threaded processing support
+See [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
