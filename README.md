@@ -264,7 +264,7 @@ Contributions are welcome! Here's how you can help:
 
 **"sample 'X' is not in the VCF"** - list the names with `bcftools query -l your.vcf.gz`.
 
-**Slow on large VCFs** - the unique-variant steps (5 and 6) check each variant one at a time. Expect long runtimes on whole-genome VCFs.
+**Plots take ~15 s even on tiny inputs** - this is fixed start-up cost of matplotlib, not the data size.
 
 ---
 
