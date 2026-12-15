@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Conda](https://img.shields.io/badge/install-conda-green.svg)](environment.yml)
 [![Tests](https://github.com/biocoderep/BreedVarPipe/actions/workflows/test.yml/badge.svg)](https://github.com/biocoderep/BreedVarPipe/actions/workflows/test.yml)
-<!-- Zenodo DOI badge: add after the first release is archived -->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25222568.svg)](https://doi.org/10.5281/zenodo.25222568)
 
 An automated bioinformatics pipeline for identifying breed-specific genetic variants (SNPs and INDELs) from multi-sample VCF files. Perfect for population genomics, breed differentiation studies, and comparative genomics.
 
@@ -241,8 +241,14 @@ Sample3         15456         1023           45987       2567
 
 ## Citation
 
-Please cite the archived release you used. The DOI is on the Zenodo badge at the top of this page (a DOI for all versions, plus one per version).
-GitHub's **"Cite this repository"** button (from [CITATION.cff](CITATION.cff)) gives ready-made BibTeX and APA.
+If you use BreedVarPipe, please cite the archived release:
+
+> B N, P. *BreedVarPipe: Automated Pipeline for Breed-Specific Variant Detection* (v0.1.0). Zenodo. https://doi.org/10.5281/zenodo.25222569
+
+- **All versions (always the latest):** [10.5281/zenodo.25222568](https://doi.org/10.5281/zenodo.25222568)
+- **This release, v0.1.0:** [10.5281/zenodo.25222569](https://doi.org/10.5281/zenodo.25222569)
+
+GitHub's **"Cite this repository"** button (from [CITATION.cff](CITATION.cff)) gives ready-made BibTeX and APA. For reproducible work, cite the version DOI of the release you used.
 
 ---
 

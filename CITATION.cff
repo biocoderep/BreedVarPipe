@@ -4,6 +4,7 @@ title: "BreedVarPipe: Automated Pipeline for Breed-Specific Variant Detection"
 version: 0.1.0
 date-released: 2026-12-14
 license: MIT
+doi: 10.5281/zenodo.25222568
 repository-code: "https://github.com/biocoderep/BreedVarPipe"
 abstract: >-
   Command-line pipeline that finds breed-specific SNPs and INDELs in a
@@ -12,4 +13,3 @@ keywords: [VCF, bcftools, SNP, INDEL, breed-specific variants, population genomi
 authors:
   - given-names: "Pooja"
     family-names: "B N"
-    # TODO: add orcid: "https://orcid.org/0000-0000-0000-0000" and affiliation
