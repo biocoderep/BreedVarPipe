@@ -11,4 +11,6 @@ abstract: >-
   multi-sample VCF using bcftools, with per-sample counts, plots and reports.
 keywords: [VCF, bcftools, SNP, INDEL, breed-specific variants, population genomics]
 authors:
-  - family-names: "Pooja B.N"
+  - given-names: "Pooja Badru"
+    family-names: "Naik"
+    orcid: "https://orcid.org/0009-0004-0112-1602"
