@@ -243,7 +243,7 @@ Sample3         15456         1023           45987       2567
 
 If you use BreedVarPipe, please cite the archived release:
 
-> B N, P. *BreedVarPipe: Automated Pipeline for Breed-Specific Variant Detection* (v0.1.0). Zenodo. https://doi.org/10.5281/zenodo.25222569
+> B.N, P. *BreedVarPipe: Automated Pipeline for Breed-Specific Variant Detection* (v0.1.0). Zenodo. https://doi.org/10.5281/zenodo.25222569
 
 - **All versions (always the latest):** [10.5281/zenodo.25222568](https://doi.org/10.5281/zenodo.25222568)
 - **This release, v0.1.0:** [10.5281/zenodo.25222569](https://doi.org/10.5281/zenodo.25222569)
